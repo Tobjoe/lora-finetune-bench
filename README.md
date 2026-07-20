@@ -1,6 +1,175 @@
 # lora-finetune-bench
 
-LoRA fine-tuning pipeline for a small open LLM, benchmarked rigorously against the
-base model and a prompting baseline on **German support-ticket intent classification**.
+A LoRA fine-tuning pipeline for a small open LLM, benchmarked rigorously against the
+**base model** and a **prompting baseline** on a concrete task:
+**intent classification of short German support tickets** ("ticket triage").
 
-Status: scaffold. See phases in commit history.
+The engineering story this project makes: *for a narrow, high-volume classification
+task, fine-tuning a tiny open model (0.5B) can beat prompting a big hosted model —
+while being drastically cheaper and faster to serve.*
+
+> ⚠️ **Honesty note (read this first).** The benchmark numbers currently in
+> `reports/benchmark.md` come from an **offline deterministic stub**, not a real GPU
+> training run. They are labeled ILLUSTRATIVE everywhere. The *harness* (dataset,
+> metrics, eval loop, report) is fully real and tested; only the model predictions are
+> stubbed until someone runs the training on a GPU (see [Reproduction](#reproduction-real-gpu-run)).
+> Nothing here fabricates real results.
+
+---
+
+## Why fine-tune a small model instead of just prompting a big one?
+
+| | Prompt a large hosted model | Fine-tune a small open model (this project) |
+|---|---|---|
+| Per-ticket cost | High (per-token API billing) | ~Free after training (on-box) |
+| Latency | Network + large decode (~1s) | On-box 0.5B decode (~40ms) |
+| Data privacy | Tickets leave your infra | Stays on your infra |
+| Task accuracy | Good, but generic | Can exceed prompting on the *specific* label space |
+| Ops complexity | Trivial | Needs a training + eval pipeline (this repo) |
+
+For a support desk handling tens of thousands of tickets per month over a **fixed set
+of 6 intents**, the small fine-tuned model is the better long-run tradeoff. This repo
+builds the pipeline to prove or disprove that with real numbers.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    A[Deterministic dataset<br/>generator] --> B[Stratified split<br/>train / val / test]
+    B --> C1[Chat/SFT format]
+    B --> C2[Classification format]
+    C1 --> D[LoRA SFT<br/>Qwen2.5-0.5B + peft]
+    D --> E[LoRA adapter]
+    C2 --> F[Eval harness]
+    E --> F
+    F --> G1[Base zero-shot]
+    F --> G2[Base few-shot]
+    F --> G3[LoRA fine-tuned]
+    G1 & G2 & G3 --> H[Benchmark report<br/>MD + JSON]
+```
+
+## Dataset
+
+Synthetic but realistic German support tickets, generated **deterministically** (seeded,
+no wall-clock randomness) so the whole thing is reproducible.
+
+- **6 intents:** `rechnung`, `technisches_problem`, `kuendigung`, `lieferung`,
+  `konto_zugang`, `produkt_frage`.
+- **~300 tickets**, balanced across intents, split stratified into train/val/test.
+- Written as real JSONL under `data/` in three shapes per split:
+  - `*.jsonl` — raw `{id, text, intent}`
+  - `*.chat.jsonl` — instruction/chat format for SFT (`messages` with system/user/assistant)
+  - `*.cls.jsonl` — flat `{prompt, text, label}` for the eval harness
+
+Regenerate:
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .
+.venv/bin/lora-bench build-data          # writes data/
+```
+
+## Offline benchmark (illustrative)
+
+Runs with **no GPU and no torch** using deterministic stub predictors, so the report
+harness is exercised end-to-end in CI:
+
+```bash
+.venv/bin/lora-bench report              # writes reports/benchmark.md + .json
+```
+
+Current stub output (ILLUSTRATIVE placeholders — replace with a real run):
+
+| Condition | Accuracy | Macro-F1 |
+|---|---|---|
+| Base model, zero-shot prompt | 0.375 | 0.378 |
+| Base model, few-shot prompt | 0.750 | 0.746 |
+| LoRA fine-tuned (this project) | 0.875 | 0.876 |
+
+Plus an illustrative cost/latency argument (~75x cheaper, ~22x lower latency at 50k
+tickets/month) in `reports/benchmark.md`.
+
+## Reproduction (real GPU run)
+
+The training + real inference code is complete and idiomatic but requires a CUDA GPU
+and the heavy deps in `requirements-train.txt` (torch, transformers, peft, datasets,
+trl, bitsandbytes). It is **not** installed on the CPU dev box on purpose.
+
+On a GPU box or **Google Colab (free T4 is enough for 0.5B)**:
+
+```bash
+pip install -r requirements.txt -r requirements-train.txt
+pip install -e .
+
+# 1. Build the dataset
+lora-bench build-data
+
+# 2. Smoke run (~2-4 min on a T4) to sanity-check the loop
+python -m lora_bench.train.sft_lora --epochs 1 --batch-size 2 --output-dir outputs/smoke
+
+# 3. Full LoRA fine-tune (~10-20 min on a T4 for 0.5B, 3 epochs)
+python -m lora_bench.train.sft_lora --epochs 3 --lora-r 16 --output-dir outputs/lora-qwen
+```
+
+Then wire the real `HFPredictor` (in `src/lora_bench/eval/model_predictor.py`) into the
+benchmark to replace the stub, and re-render the report with `is_stub=False`.
+
+**Resource estimates (Qwen2.5-0.5B-Instruct, LoRA r=16, 4-bit optional):**
+
+| Setting | VRAM | Wall time (T4) |
+|---|---|---|
+| Smoke (1 epoch, bs 2) | ~3 GB | ~2-4 min |
+| Full (3 epochs, bs 8) | ~5-7 GB | ~10-20 min |
+
+## Design decisions & tradeoffs
+
+- **LoRA vs full fine-tuning.** LoRA trains <1% of parameters, fits a 0.5B model on a
+  free T4, and yields a tiny (~10-30 MB) portable adapter. Full FT would need far more
+  VRAM for no benefit on this small task.
+- **Model choice (Qwen2.5-0.5B-Instruct).** Small enough for CPU-free CI reasoning and
+  free-tier GPUs, instruction-tuned (so few-shot prompting is a fair baseline), strong
+  multilingual/German coverage. Swap via `--base-model` (e.g. `Llama-3.2-1B`).
+- **4-bit (QLoRA) optional.** `--load-in-4bit` (default on) cuts memory further via
+  bitsandbytes nf4; disable with `--no-4bit` on bigger GPUs for speed.
+- **Classification as generation.** We fine-tune the LM to emit the label token rather
+  than adding a classification head — keeps the pipeline model-agnostic and matches how
+  the prompting baselines are scored (`normalize_label` maps output → intent).
+- **Deterministic everything.** Seeded generation/splits and a hash-based stub make the
+  offline pipeline fully reproducible and testable without heavy deps.
+
+## Testing
+
+```bash
+.venv/bin/pytest --cov            # 38 tests, ~98% coverage on data/eval/report logic
+.venv/bin/ruff check src tests
+```
+
+Tests **never import torch** — heavy imports are guarded inside functions so the suite
+runs on any machine. Training/GPU-only modules are excluded from coverage.
+
+## Project layout
+
+```
+src/lora_bench/
+  data/      schema, deterministic generator, templates, split, formats, JSONL IO, build
+  train/     config + LoRA SFT script (torch lazy-imported; GPU only)
+  eval/      metrics (sklearn), predictor interface + stub, model predictors, runner
+  report/    cost model, markdown/json render, offline benchmark orchestration
+  cli.py     lora-bench build-data | report
+tests/       pure-python tests (no torch)
+data/        generated JSONL dataset
+reports/     generated benchmark.md + benchmark.json
+configs/     smoke.json
+```
+
+## Limitations & honest status
+
+- **Benchmark numbers are placeholders.** No real training has been run; the accuracy
+  table is from a stub with hand-set target accuracies. Do not cite them as results.
+- **Dataset is synthetic.** Template-generated tickets are cleaner and less ambiguous
+  than real support traffic; real-world accuracy will differ.
+- **Cost/latency figures are order-of-magnitude estimates**, not measurements.
+- **Real inference path (`HFPredictor`) is untested by CI** because it needs a GPU; it
+  is written carefully but should be validated on first real run.
+
+To make the story real: run the GPU steps above, plug `HFPredictor` into
+`report/benchmark.py`, re-render with `is_stub=False`, and commit the true numbers.
