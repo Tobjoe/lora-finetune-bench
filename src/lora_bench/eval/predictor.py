@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 from typing import Protocol
 
-from lora_bench.data.schema import INTENTS, INTENT_SET
+from lora_bench.data.schema import INTENT_SET, INTENTS
 
 
 class Predictor(Protocol):

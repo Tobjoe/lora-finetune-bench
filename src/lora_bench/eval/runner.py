@@ -34,6 +34,8 @@ def evaluate(predictor: Predictor, texts: list[str], gold: list[str]) -> EvalRes
     return EvalResult(predictor=predictor.name, metrics=compute_metrics(gold, preds))
 
 
-def run_benchmark(predictors: list[Predictor], texts: list[str], gold: list[str]) -> list[EvalResult]:
+def run_benchmark(
+    predictors: list[Predictor], texts: list[str], gold: list[str]
+) -> list[EvalResult]:
     """Evaluate every predictor over the same eval set."""
     return [evaluate(p, texts, gold) for p in predictors]
