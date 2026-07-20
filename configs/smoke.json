@@ -1,0 +1,11 @@
+{
+  "_comment": "Tiny smoke config for a fast GPU sanity run (~2-4 min on a T4). Not for real results.",
+  "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "epochs": 1,
+  "batch_size": 2,
+  "grad_accum": 1,
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "max_seq_len": 256,
+  "output_dir": "outputs/smoke"
+}
