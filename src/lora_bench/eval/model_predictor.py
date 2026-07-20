@@ -46,7 +46,10 @@ class HFPredictor:
         inputs = self._tokenizer(prompt, return_tensors="pt").to(self._model.device)
         with torch.no_grad():
             out = self._model.generate(
-                **inputs, max_new_tokens=8, do_sample=False, pad_token_id=self._tokenizer.eos_token_id
+                **inputs,
+                max_new_tokens=8,
+                do_sample=False,
+                pad_token_id=self._tokenizer.eos_token_id,
             )
         new_tokens = out[0][inputs["input_ids"].shape[1] :]
         gen = self._tokenizer.decode(new_tokens, skip_special_tokens=True)
