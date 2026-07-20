@@ -1,5 +1,12 @@
 # lora-finetune-bench
 
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-4C72B0?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-38%20passing-4C72B0?style=flat-square)
+![Coverage](https://img.shields.io/badge/coverage-98%25-4C72B0?style=flat-square)
+![LoRA](https://img.shields.io/badge/LoRA-PEFT-DD8452?style=flat-square)
+![Benchmark](https://img.shields.io/badge/benchmark-illustrative%20(GPU%20run%20pending)-B22222?style=flat-square)
+
 A LoRA fine-tuning pipeline for a small open LLM, benchmarked rigorously against the
 **base model** and a **prompting baseline** on a concrete task:
 **intent classification of short German support tickets** ("ticket triage").
@@ -68,13 +75,18 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/p
 .venv/bin/lora-bench build-data          # writes data/
 ```
 
-## Offline benchmark (illustrative)
+## Benchmark (illustrative)
+
+> **⚠️ These numbers are ILLUSTRATIVE — produced by a deterministic stub predictor, NOT a real GPU training run. Do not cite them as measured results.** The harness (dataset, metrics, eval loop, report) is fully real and tested; only the model predictions are stubbed until the training runs on a GPU.
+
+![Benchmark comparison chart: base zero-shot vs few-shot vs LoRA, accuracy and macro-F1, watermarked ILLUSTRATIVE](docs/benchmark.png)
 
 Runs with **no GPU and no torch** using deterministic stub predictors, so the report
 harness is exercised end-to-end in CI:
 
 ```bash
-.venv/bin/lora-bench report              # writes reports/benchmark.md + .json
+.venv/bin/lora-bench report                        # writes reports/benchmark.md + .json
+.venv/bin/python scripts/render_benchmark_chart.py # re-renders docs/benchmark.png
 ```
 
 Current stub output (ILLUSTRATIVE placeholders — replace with a real run):
