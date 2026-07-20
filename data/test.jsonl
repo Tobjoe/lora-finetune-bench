@@ -1,0 +1,48 @@
+{"id": "konto_zugang-0024", "text": "Ich kann mich nicht mehr in mein Konto einloggen.", "intent": "konto_zugang"}
+{"id": "konto_zugang-0035", "text": "Die Zwei-Faktor-Authentifizierung lässt mich nicht mehr rein.", "intent": "konto_zugang"}
+{"id": "konto_zugang-0014", "text": "Mein Account wurde offenbar gesperrt, warum?", "intent": "konto_zugang"}
+{"id": "konto_zugang-0031", "text": "Das Zurücksetzen meines Passworts funktioniert nicht.", "intent": "konto_zugang"}
+{"id": "konto_zugang-0010", "text": "Wie kann ich die E-Mail-Adresse meines Kontos ändern?", "intent": "konto_zugang"}
+{"id": "konto_zugang-0048", "text": "Ich kann mich nicht mehr in mein Konto einloggen.", "intent": "konto_zugang"}
+{"id": "konto_zugang-0011", "text": "Die Zwei-Faktor-Authentifizierung lässt mich nicht mehr rein.", "intent": "konto_zugang"}
+{"id": "konto_zugang-0016", "text": "Wie kann ich die E-Mail-Adresse meines Kontos ändern?", "intent": "konto_zugang"}
+{"id": "kuendigung-0008", "text": "Wie kann ich mein Abonnement fristgerecht beenden?", "intent": "kuendigung"}
+{"id": "kuendigung-0017", "text": "Zum Ende der Laufzeit möchte ich das Abo nicht fortführen.", "intent": "kuendigung"}
+{"id": "kuendigung-0030", "text": "Ich möchte meinen Vertrag zum März kündigen.", "intent": "kuendigung"}
+{"id": "kuendigung-0040", "text": "Meine Kündigung habe ich geschickt, aber keine Bestätigung erhalten.", "intent": "kuendigung"}
+{"id": "kuendigung-0042", "text": "Ich möchte meinen Vertrag zum März kündigen.", "intent": "kuendigung"}
+{"id": "kuendigung-0046", "text": "Meine Kündigung habe ich geschickt, aber keine Bestätigung erhalten.", "intent": "kuendigung"}
+{"id": "kuendigung-0037", "text": "Bitte bestätigen Sie mir die Kündigung meines Abos.", "intent": "kuendigung"}
+{"id": "kuendigung-0001", "text": "Bitte bestätigen Sie mir die Kündigung meines Abos.", "intent": "kuendigung"}
+{"id": "lieferung-0023", "text": "Können Sie den Lieferstatus meiner Bestellung prüfen?", "intent": "lieferung"}
+{"id": "lieferung-0021", "text": "Wann wird meine Bestellung 49 endlich verschickt?", "intent": "lieferung"}
+{"id": "lieferung-0000", "text": "Mein Paket sollte am Januar da sein, ist aber nie angekommen.", "intent": "lieferung"}
+{"id": "lieferung-0026", "text": "Ich habe die falsche Ware geliefert bekommen.", "intent": "lieferung"}
+{"id": "lieferung-0047", "text": "Können Sie den Lieferstatus meiner Bestellung prüfen?", "intent": "lieferung"}
+{"id": "lieferung-0016", "text": "Das Paket kam beschädigt bei mir an.", "intent": "lieferung"}
+{"id": "lieferung-0011", "text": "Können Sie den Lieferstatus meiner Bestellung prüfen?", "intent": "lieferung"}
+{"id": "lieferung-0010", "text": "Das Paket kam beschädigt bei mir an.", "intent": "lieferung"}
+{"id": "produkt_frage-0041", "text": "Wie viele Nutzer kann ich in einem Team-Konto anlegen?", "intent": "produkt_frage"}
+{"id": "produkt_frage-0013", "text": "Gibt es den Editor auch im günstigeren Tarif?", "intent": "produkt_frage"}
+{"id": "produkt_frage-0046", "text": "Kann ich den Kalender vor dem Kauf kostenlos testen?", "intent": "produkt_frage"}
+{"id": "produkt_frage-0039", "text": "Welche Unterschiede gibt es zwischen den Abo-Stufen?", "intent": "produkt_frage"}
+{"id": "produkt_frage-0029", "text": "Wie viele Nutzer kann ich in einem Team-Konto anlegen?", "intent": "produkt_frage"}
+{"id": "produkt_frage-0004", "text": "Kann ich den Editor vor dem Kauf kostenlos testen?", "intent": "produkt_frage"}
+{"id": "produkt_frage-0032", "text": "Ist das Produkt mit meinem älteren Gerät kompatibel?", "intent": "produkt_frage"}
+{"id": "produkt_frage-0010", "text": "Kann ich den Sync vor dem Kauf kostenlos testen?", "intent": "produkt_frage"}
+{"id": "rechnung-0045", "text": "Können Sie mir bitte eine Kopie meiner Faktura zusenden?", "intent": "rechnung"}
+{"id": "rechnung-0046", "text": "Die Mehrwertsteuer auf der letzten Monatsrechnung scheint nicht zu stimmen.", "intent": "rechnung"}
+{"id": "rechnung-0035", "text": "Meine Zahlung wurde doppelt abgebucht, ich bitte um Rückerstattung.", "intent": "rechnung"}
+{"id": "rechnung-0037", "text": "Ich habe eine Monatsrechnung erhalten, obwohl ich bereits bezahlt habe.", "intent": "rechnung"}
+{"id": "rechnung-0032", "text": "Warum wurde mir diesen Monat 49 Euro zu viel abgebucht?", "intent": "rechnung"}
+{"id": "rechnung-0002", "text": "Warum wurde mir diesen Monat 29 Euro zu viel abgebucht?", "intent": "rechnung"}
+{"id": "rechnung-0017", "text": "Meine Zahlung wurde doppelt abgebucht, ich bitte um Rückerstattung.", "intent": "rechnung"}
+{"id": "rechnung-0026", "text": "Warum wurde mir diesen Monat 99 Euro zu viel abgebucht?", "intent": "rechnung"}
+{"id": "technisches_problem-0044", "text": "Ich bekomme ständig eine Fehlermeldung beim Speichern.", "intent": "technisches_problem"}
+{"id": "technisches_problem-0034", "text": "Der Kalender reagiert extrem langsam und friert dann ein.", "intent": "technisches_problem"}
+{"id": "technisches_problem-0004", "text": "Der Editor reagiert extrem langsam und friert dann ein.", "intent": "technisches_problem"}
+{"id": "technisches_problem-0018", "text": "Die Software stürzt beim Öffnen sofort ab und zeigt einen Fehler.", "intent": "technisches_problem"}
+{"id": "technisches_problem-0008", "text": "Ich bekomme ständig eine Fehlermeldung beim Speichern.", "intent": "technisches_problem"}
+{"id": "technisches_problem-0005", "text": "Nach dem Login sehe ich nur einen Ladebalken, der nie fertig wird.", "intent": "technisches_problem"}
+{"id": "technisches_problem-0009", "text": "Die Seite lädt bei mir nur eine weisse Ansicht, nichts passiert.", "intent": "technisches_problem"}
+{"id": "technisches_problem-0035", "text": "Nach dem Login sehe ich nur einen Ladebalken, der nie fertig wird.", "intent": "technisches_problem"}
