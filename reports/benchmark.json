@@ -1,0 +1,55 @@
+{
+  "is_stub": true,
+  "results": [
+    {
+      "predictor": "base_zero_shot",
+      "accuracy": 0.375,
+      "macro_f1": 0.3778,
+      "per_class_f1": {
+        "rechnung": 0.5714,
+        "technisches_problem": 0.25,
+        "kuendigung": 0.4706,
+        "lieferung": 0.375,
+        "konto_zugang": 0.2667,
+        "produkt_frage": 0.3333
+      },
+      "n": 48
+    },
+    {
+      "predictor": "base_few_shot",
+      "accuracy": 0.75,
+      "macro_f1": 0.7462,
+      "per_class_f1": {
+        "rechnung": 0.6,
+        "technisches_problem": 0.875,
+        "kuendigung": 0.5714,
+        "lieferung": 0.6667,
+        "konto_zugang": 0.875,
+        "produkt_frage": 0.8889
+      },
+      "n": 48
+    },
+    {
+      "predictor": "lora_finetuned",
+      "accuracy": 0.875,
+      "macro_f1": 0.8761,
+      "per_class_f1": {
+        "rechnung": 0.8235,
+        "technisches_problem": 0.9412,
+        "kuendigung": 1.0,
+        "lieferung": 0.7778,
+        "konto_zugang": 0.8571,
+        "produkt_frage": 0.8571
+      },
+      "n": 48
+    }
+  ],
+  "cost": {
+    "monthly_tickets": 50000,
+    "api_cost_usd": 75.0,
+    "local_cost_usd": 1.0,
+    "savings_factor": 75.0,
+    "api_latency_ms": 900,
+    "local_latency_ms": 40
+  }
+}

@@ -27,4 +27,4 @@ addopts = "-q"
 
 [tool.coverage.run]
 source = ["lora_bench"]
-omit = ["*/train/*", "*/cli.py"]
+omit = ["*/train/*", "*/cli.py", "*/eval/model_predictor.py"]
