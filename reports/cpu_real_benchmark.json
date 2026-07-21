@@ -1,0 +1,61 @@
+{
+  "is_stub": false,
+  "measured_on": "CPU (this run)",
+  "run_date": "2026-07-21",
+  "hardware": "arm64 CPU (Darwin 25.5.0), no CUDA GPU",
+  "dataset": {
+    "name": "German 6-intent support tickets",
+    "train_size": 204,
+    "test_size": 48,
+    "intents": 6
+  },
+  "train_seconds": {
+    "tfidf_logreg": 0.02,
+    "distilbert_finetuned": 15.84
+  },
+  "notes": "TF-IDF (char_wb 2-5grams) + logistic regression baseline. distilbert-base-multilingual-cased fine-tuned 4 epochs on CPU in 16s. Zero-shot NLI baseline (mDeBERTa-v3 XNLI, no training) included.",
+  "results": [
+    {
+      "predictor": "zero_shot_nli",
+      "accuracy": 0.5833,
+      "macro_f1": 0.5459,
+      "per_class_f1": {
+        "rechnung": 0.7692,
+        "technisches_problem": 0.2222,
+        "kuendigung": 0.9333,
+        "lieferung": 0.2222,
+        "konto_zugang": 0.6667,
+        "produkt_frage": 0.4615
+      },
+      "n": 48
+    },
+    {
+      "predictor": "tfidf_logreg",
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class_f1": {
+        "rechnung": 1.0,
+        "technisches_problem": 1.0,
+        "kuendigung": 1.0,
+        "lieferung": 1.0,
+        "konto_zugang": 1.0,
+        "produkt_frage": 1.0
+      },
+      "n": 48
+    },
+    {
+      "predictor": "distilbert_finetuned",
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class_f1": {
+        "rechnung": 1.0,
+        "technisches_problem": 1.0,
+        "kuendigung": 1.0,
+        "lieferung": 1.0,
+        "konto_zugang": 1.0,
+        "produkt_frage": 1.0
+      },
+      "n": 48
+    }
+  ]
+}

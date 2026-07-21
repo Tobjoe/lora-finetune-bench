@@ -29,6 +29,7 @@ COLOR_F1 = "#DD8452"
 def main() -> None:
     data = json.loads(BENCH_JSON.read_text())
     results = data["results"]
+    is_stub = data.get("is_stub", True)
 
     conditions = [LABELS.get(r["predictor"], r["predictor"]) for r in results]
     accuracy = [r["accuracy"] for r in results]
@@ -58,16 +59,20 @@ def main() -> None:
 
     fig.suptitle("Ticket triage: base vs. prompting vs. LoRA (German support tickets)",
                  fontsize=13, fontweight="bold", y=0.98)
-    ax.set_title("ILLUSTRATIVE — stub predictor, pending real GPU run",
-                 fontsize=11, color="#B22222", fontstyle="italic", pad=10)
-
-    # Diagonal watermark so the image is never mistaken for measured results.
-    fig.text(0.5, 0.5, "ILLUSTRATIVE", fontsize=64, color="gray",
-             alpha=0.14, ha="center", va="center", rotation=30, weight="bold")
 
     n = results[0].get("n", "?")
-    fig.text(0.99, 0.01, f"n={n} test tickets · numbers from deterministic stub, not measured",
-             ha="right", va="bottom", fontsize=8, color="gray")
+    if is_stub:
+        ax.set_title("ILLUSTRATIVE — stub predictor, pending real GPU run",
+                     fontsize=11, color="#B22222", fontstyle="italic", pad=10)
+        # Diagonal watermark so the image is never mistaken for measured results.
+        fig.text(0.5, 0.5, "ILLUSTRATIVE", fontsize=64, color="gray",
+                 alpha=0.14, ha="center", va="center", rotation=30, weight="bold")
+        caption = f"n={n} test tickets · numbers from deterministic stub, not measured"
+    else:
+        ax.set_title("MEASURED — real LoRA GPU run (Qwen2.5-0.5B)",
+                     fontsize=11, color="#2E7D32", fontstyle="italic", pad=10)
+        caption = f"n={n} test tickets · real measured GPU results"
+    fig.text(0.99, 0.01, caption, ha="right", va="bottom", fontsize=8, color="gray")
 
     OUT_PNG.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(rect=(0, 0.02, 1, 0.96))

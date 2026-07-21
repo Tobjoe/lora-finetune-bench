@@ -2,10 +2,12 @@
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-4C72B0?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-38%20passing-4C72B0?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-45%20passing-4C72B0?style=flat-square)
 ![Coverage](https://img.shields.io/badge/coverage-98%25-4C72B0?style=flat-square)
 ![LoRA](https://img.shields.io/badge/LoRA-PEFT-DD8452?style=flat-square)
 ![Benchmark](https://img.shields.io/badge/benchmark-illustrative%20(GPU%20run%20pending)-B22222?style=flat-square)
+[![CPU benchmark](https://img.shields.io/badge/CPU%20benchmark-measured-2E7D32?style=flat-square)](#benchmark--real-cpu-run-measured)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Tobjoe/lora-finetune-bench/blob/main/colab_gpu_run.ipynb)
 
 A LoRA fine-tuning pipeline for a small open LLM, benchmarked rigorously against the
 **base model** and a **prompting baseline** on a concrete task:
@@ -15,12 +17,18 @@ The engineering story this project makes: *for a narrow, high-volume classificat
 task, fine-tuning a tiny open model (0.5B) can beat prompting a big hosted model —
 while being drastically cheaper and faster to serve.*
 
-> ⚠️ **Honesty note (read this first).** The benchmark numbers currently in
-> `reports/benchmark.md` come from an **offline deterministic stub**, not a real GPU
-> training run. They are labeled ILLUSTRATIVE everywhere. The *harness* (dataset,
-> metrics, eval loop, report) is fully real and tested; only the model predictions are
-> stubbed until someone runs the training on a GPU (see [Reproduction](#reproduction-real-gpu-run)).
-> Nothing here fabricates real results.
+> ⚠️ **Honesty note (read this first).** There are **two** benchmark tracks here, kept
+> strictly separate:
+>
+> 1. **Real CPU run (measured).** A genuine, feasible-on-a-laptop comparison —
+>    zero-shot NLI vs. sklearn TF-IDF+LogReg vs. a fine-tuned distilbert encoder — with
+>    numbers **actually measured on this CPU** (see
+>    [Benchmark — real CPU run](#benchmark--real-cpu-run-measured)). No fabrication.
+> 2. **LoRA GPU run (pending / stub).** The Qwen2.5-0.5B LoRA numbers in
+>    `reports/benchmark.md` are an **offline deterministic stub**, labeled ILLUSTRATIVE
+>    everywhere, until someone runs the one-click Colab on a GPU
+>    ([Full GPU benchmark](#full-gpu-benchmark)). The *harness* is fully real and tested;
+>    only those LoRA predictions are stubbed. Nothing here fabricates GPU results.
 
 ---
 
@@ -99,6 +107,64 @@ Current stub output (ILLUSTRATIVE placeholders — replace with a real run):
 
 Plus an illustrative cost/latency argument (~75x cheaper, ~22x lower latency at 50k
 tickets/month) in `reports/benchmark.md`.
+
+## Benchmark — real CPU run (measured)
+
+> ✅ **These numbers are MEASURED on CPU (this run)** — no stub, no fabrication. They are
+> a legitimate *fine-tune vs. baseline* comparison that runs on a laptop in ~1 minute.
+> This is the honest counterpart to the still-pending LoRA GPU numbers above.
+
+Because no CUDA GPU is available on the dev machine, the real measured comparison uses a
+small multilingual **encoder classifier** fine-tuned on CPU, benchmarked against two real
+baselines:
+
+- **Zero-shot NLI** — `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`, no training (shows how
+  far you get *without* fitting to the label space).
+- **TF-IDF + LogReg** — sklearn char n-gram baseline, trains in <0.1 s.
+- **distilbert fine-tuned** — `distilbert-base-multilingual-cased` with a 6-way head,
+  fine-tuned 4 epochs on CPU.
+
+![Real CPU benchmark: zero-shot NLI vs TF-IDF+LogReg vs fine-tuned distilbert, accuracy and macro-F1, measured](docs/benchmark_real.png)
+
+**Measured on CPU (this run)** — arm64 macOS, no CUDA GPU · 2026-07-21 · train n=204, test n=48, 6 intents:
+
+| Condition | Accuracy | Macro-F1 | N | Train time |
+|---|---|---|---|---|
+| Zero-shot NLI (no training) | 0.583 | 0.546 | 48 | – |
+| TF-IDF + LogReg baseline (sklearn) | 1.000 | 1.000 | 48 | ~0.0 s |
+| distilbert-multilingual fine-tuned | 1.000 | 1.000 | 48 | ~16 s |
+
+**Honest reading of these numbers.** Fitting *any* supervised model to the fixed 6-intent
+label space crushes naive zero-shot (0.58 → 1.00): the fine-tuning-beats-prompting thesis
+holds even on CPU. On this **synthetic, template-generated** dataset the task is easily
+separable, so the cheap TF-IDF baseline already saturates and the distilbert fine-tune
+matches it rather than exceeding it — real support traffic would be noisier and would
+separate the two. The distilbert arm confirms the encoder trains end-to-end on CPU.
+
+Reproduce (installs torch CPU + transformers if not present):
+
+```bash
+.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/pip install transformers datasets scikit-learn
+.venv/bin/python scripts/run_cpu_real_benchmark.py            # writes reports/cpu_real_benchmark.{json,md}
+.venv/bin/python scripts/render_real_chart.py                 # re-renders docs/benchmark_real.png
+# sklearn-only (skip the model downloads, still real numbers):
+.venv/bin/python scripts/run_cpu_real_benchmark.py --no-transformer --no-zero-shot
+```
+
+## Full GPU benchmark
+
+The proper large-model result — LoRA fine-tuning **Qwen2.5-0.5B-Instruct** and scoring it
+against real base zero-shot / few-shot prompting — needs a CUDA GPU. It is packaged as a
+**one-click Colab** (free T4 is enough):
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Tobjoe/lora-finetune-bench/blob/main/colab_gpu_run.ipynb)
+
+The notebook runs top-to-bottom: installs `requirements-train.txt`, builds the dataset,
+does a smoke run then the full LoRA SFT, evaluates the three real predictors with
+`HFPredictor`, writes `reports/benchmark.json` with `is_stub=False`, and re-renders
+`docs/benchmark.png` (watermark drops automatically once `is_stub=False`). Until you run
+it, those Qwen LoRA numbers stay ILLUSTRATIVE.
 
 ## Reproduction (real GPU run)
 
